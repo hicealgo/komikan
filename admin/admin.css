@@ -12,11 +12,13 @@ body.admin::before, body.admin::after { display: none; } /* no CRT overlay while
 @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
 .panel { background: var(--bg-panel); border: 3px solid var(--line-color); border-radius: var(--radius); padding: 12px; }
 .panel h2 { font-size: 13px; margin: 0 0 10px; }
-.filters { display: flex; gap: 12px; margin-bottom: 8px; font-size: 14px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 8px; font-size: 14px; }
 .filters select, #rp-speed { font: inherit; background: var(--bg-deep); color: var(--ink); border: 2px solid var(--line-color); border-radius: 6px; padding: 4px; }
 .table-wrap { max-height: 70vh; overflow: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line-color); white-space: nowrap; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover, th.sortable.is-sorted { color: var(--accent-gold); }
 tbody tr { cursor: pointer; }
 tbody tr:hover, tbody tr.sel { background: var(--bg-panel-raised); }
 .rp-info, .rp-hud { font-size: 14px; color: var(--ink-dim); margin: 0 0 6px; }

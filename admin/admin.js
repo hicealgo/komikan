@@ -43,46 +43,131 @@ async function start() {
       games = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       msg('');
       $('#dash').hidden = false;
-      renderCards(); renderTable();
+      populateTzFilter();
+      renderAll();
     } catch (e) { msg(`No se pudo leer: ${e.code || e.message}`); }
   });
 }
 
 // ------------------------------------------------------------------ stats
 let games = [];
-const fmtDur = (ms) => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`; };
+let sortCol = 'when';
+let sortDir = -1; // -1 = desc, 1 = asc
+const fmtDur = (ms) => { const s = Math.round((ms || 0) / 1000); return s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`; };
 const pct = (n, d) => (d ? `${Math.round((100 * n) / d)}%` : '–');
+const tsOf = (g) => (g.createdAt?.toMillis ? g.createdAt.toMillis() : (g.startedAt || 0));
+const shortTz = (g) => {
+  if (!g.tz && !g.locale) return '–';
+  const place = g.tz ? g.tz.split('/').pop().replace(/_/g, ' ') : '';
+  return place && g.locale ? `${place} (${g.locale})` : (place || g.locale);
+};
 
-function renderCards() {
-  const fin = games.filter((g) => g.finished);
-  const devices = new Map(); for (const g of games) devices.set(g.device, (devices.get(g.device) || 0) + 1);
+function populateTzFilter() {
+  const counts = new Map();
+  for (const g of games) {
+    const key = g.tz || '(sin zona)';
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const sel = $('#f-tz');
+  sel.innerHTML = '<option value="">todos</option>' + sorted.map(([tz, n]) => `<option value="${tz}">${tz} (${n})</option>`).join('');
+}
+
+function filteredGames() {
+  const fm = $('#f-mode').value;
+  const fr = $('#f-res').value;
+  const minPlies = Number($('#f-min').value || 0);
+  const ftz = $('#f-tz').value;
+  return games.filter((g) =>
+    (!fm || g.mode === fm) &&
+    (!fr || (fr === 'none' ? !g.finished : g.winner === fr)) &&
+    ((g.plies || 0) >= minPlies) &&
+    (!ftz || (g.tz || '(sin zona)') === ftz)
+  );
+}
+
+function renderAll() {
+  const rows = filteredGames();
+  renderCards(rows);
+  renderTable(rows);
+}
+
+function renderCards(rows = filteredGames()) {
+  const fin = rows.filter((g) => g.finished);
+  const devices = new Map(); for (const g of rows) devices.set(g.device, (devices.get(g.device) || 0) + 1);
   const returning = [...devices.values()].filter((n) => n > 1).length;
   const avg = (arr, f) => (arr.length ? arr.reduce((s, g) => s + f(g), 0) / arr.length : 0);
   const ai = fin.filter((g) => g.mode === 'ai');
   const humanWon = ai.filter((g) => g.winner === g.humanSide).length;
+  const tzCounts = new Map();
+  for (const g of rows) if (g.tz) tzCounts.set(g.tz, (tzCounts.get(g.tz) || 0) + 1);
+  const topTz = [...tzCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2)
+    .map(([z, n]) => `${z.split('/').pop().replace(/_/g, ' ')} (${n})`).join(', ') || 'sin datos aún';
   const cards = [
-    [games.length, 'partidas (últimas 500)'],
-    [`${fin.length} (${pct(fin.length, games.length)})`, 'terminadas'],
+    [`${rows.length} / ${games.length}`, 'partidas (filtradas / total)'],
+    [`${fin.length} (${pct(fin.length, rows.length)})`, 'terminadas'],
     [devices.size, `dispositivos · ${returning} volvieron`],
     [fmtDur(avg(fin, (g) => g.durationMs)), 'duración media (terminadas)'],
     [Math.round(avg(fin, (g) => g.plies)), 'jugadas medias'],
     [`${pct(fin.filter((g) => g.winner === 'puma').length, fin.length)} / ${pct(fin.filter((g) => g.winner === 'dog').length, fin.length)}`, 'gana pangui / trewa'],
     [pct(humanWon, ai.length), 'humanos ganan vs IA'],
-    [pct(games.filter((g) => g.mode === 'ai').length, games.length), 'partidas vs IA'],
+    [topTz, 'principales orígenes (zona)'],
   ];
   $('#cards').innerHTML = cards.map(([b, s]) => `<div class="card"><b>${b}</b><span>${s}</span></div>`).join('');
 }
 
-function renderTable() {
-  const fm = $('#f-mode').value, fr = $('#f-res').value;
-  const rows = games.filter((g) => (!fm || g.mode === fm) && (!fr || (fr === 'none' ? !g.finished : g.winner === fr)));
+const COLUMNS = [
+  { key: 'when', label: 'Cuándo', val: (g) => tsOf(g) },
+  { key: 'mode', label: 'Modo', val: (g) => (g.mode === 'ai' ? `ai-${g.difficulty}-${g.humanSide}` : 'human') },
+  { key: 'plies', label: 'Jug.', val: (g) => g.plies || 0 },
+  { key: 'captured', label: 'Com.', val: (g) => g.captured || 0 },
+  { key: 'durationMs', label: 'Dur.', val: (g) => g.durationMs || 0 },
+  { key: 'result', label: 'Resultado', val: (g) => (g.finished ? `${g.winner}-${g.reason}` : 'zzz') },
+  { key: 'tz', label: 'Origen', val: (g) => g.tz || g.locale || 'zzz' },
+  { key: 'lang', label: 'Idioma', val: (g) => g.lang || '' },
+  { key: 'viewport', label: 'Pant.', val: (g) => g.viewport || '' },
+  { key: 'device', label: 'Disp.', val: (g) => g.device || '' },
+];
+
+function renderTable(rows = filteredGames()) {
+  const col = COLUMNS.find((c) => c.key === sortCol) || COLUMNS[0];
+  const sorted = [...rows].sort((a, b) => {
+    const va = col.val(a), vb = col.val(b);
+    if (va < vb) return -1 * sortDir;
+    if (va > vb) return 1 * sortDir;
+    return tsOf(b) - tsOf(a);
+  });
   const when = (g) => (g.createdAt?.toDate ? g.createdAt.toDate() : new Date(g.startedAt)).toLocaleString();
-  $('#tbl').innerHTML = `<thead><tr><th>Cuándo</th><th>Modo</th><th>Jugadas</th><th>Duración</th><th>Resultado</th><th>Disp.</th></tr></thead><tbody>${rows.map((g) => `
-    <tr data-id="${g.id}"><td>${when(g)}</td><td>${g.mode === 'ai' ? `IA ${g.difficulty} (${g.humanSide})` : '2 jug.'}</td><td>${g.plies}</td><td>${fmtDur(g.durationMs)}</td>
-    <td>${g.finished ? `${g.winner === 'puma' ? 'pangui' : 'trewa'} · ${g.reason}` : 'abandonada'}</td><td>${g.device.slice(0, 6)}</td></tr>`).join('')}</tbody>`;
+  const ths = COLUMNS.map((c) => {
+    const arrow = c.key === sortCol ? (sortDir === 1 ? ' ▲' : ' ▼') : '';
+    return `<th class="sortable${c.key === sortCol ? ' is-sorted' : ''}" data-sort="${c.key}">${c.label}${arrow}</th>`;
+  }).join('');
+  $('#tbl').innerHTML = `<thead><tr>${ths}</tr></thead><tbody>${sorted.map((g) => `
+    <tr data-id="${g.id}">
+      <td>${when(g)}</td>
+      <td>${g.mode === 'ai' ? `IA ${g.difficulty} (${g.humanSide})` : '2 jug.'}</td>
+      <td>${g.plies}</td>
+      <td>${g.captured ?? 0}</td>
+      <td>${fmtDur(g.durationMs)}</td>
+      <td>${g.finished ? `${g.winner === 'puma' ? 'pangui' : 'trewa'} · ${g.reason}` : 'abandonada'}</td>
+      <td title="${g.tz || ''}${g.locale ? ` · ${g.locale}` : ''}">${shortTz(g)}</td>
+      <td>${g.lang || '–'}</td>
+      <td>${g.viewport || '–'}</td>
+      <td>${(g.device || '').slice(0, 6)}</td>
+    </tr>`).join('')}</tbody>`;
+  for (const th of $('#tbl').querySelectorAll('th.sortable')) {
+    th.onclick = () => {
+      if (sortCol === th.dataset.sort) sortDir *= -1;
+      else { sortCol = th.dataset.sort; sortDir = ['when', 'plies', 'captured', 'durationMs'].includes(sortCol) ? -1 : 1; }
+      renderTable();
+    };
+  }
   for (const tr of $('#tbl').querySelectorAll('tbody tr')) tr.onclick = () => openReplay(tr.dataset.id, tr);
 }
-$('#f-mode').onchange = renderTable; $('#f-res').onchange = renderTable;
+$('#f-mode').onchange = renderAll;
+$('#f-res').onchange = renderAll;
+$('#f-min').onchange = renderAll;
+$('#f-tz').onchange = renderAll;
 
 // ----------------------------------------------------------------- replay
 const view = new BoardView($('#board'), () => {});
@@ -99,7 +184,7 @@ function openReplay(id, tr) {
   }
   rp = { game, states, idx: 0, timer: null };
   $('#rp-slider').max = game.moves.length; $('#rp-slider').value = 0;
-  $('#rp-info').textContent = `${game.mode === 'ai' ? `vs IA ${game.difficulty}, humano = ${game.humanSide}` : 'dos jugadores'} · ${game.lang} · ${game.viewport} · pistas ${game.hints ? 'sí' : 'no'} · ${game.finished ? `${game.winner} gana (${game.reason})` : 'abandonada'}`;
+  $('#rp-info').textContent = `${game.mode === 'ai' ? `vs IA ${game.difficulty}, humano = ${game.humanSide}` : 'dos jugadores'} · ${game.lang} · ${shortTz(game)} · ${game.viewport} · pistas ${game.hints ? 'sí' : 'no'} · ${game.finished ? `${game.winner} gana (${game.reason})` : 'abandonada'}`;
   show(0);
 }
 function show(i) {

@@ -2,8 +2,8 @@
  * telemetry.js — optional, anonymous logging of played games to Firestore.
  *
  * What is stored per game: mode/side/difficulty, hints on/off, language, theme,
- * a coarse viewport class, a random per-device id (no account, no IP, no name),
- * every move with its time offset, and the result. Nothing else.
+ * a coarse viewport class, browser timezone & locale (no account, no IP, no name),
+ * a random per-device id, every move with its time offset, and the result. Nothing else.
  * Players can switch it off in the menu ("Compartir mis partidas…").
  *
  * Writes are batched (debounced) so a long game costs a handful of writes, and
@@ -41,6 +41,12 @@ function deviceId() {
 }
 
 const viewportClass = () => (innerWidth < 600 ? 'phone' : innerWidth < 1100 ? 'tablet' : 'desktop');
+const browserTimeZone = () => {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch { return null; }
+};
+const browserLocale = () => {
+  try { return navigator.language || null; } catch { return null; }
+};
 
 /** One logger instance per game; call `start()` once, `move()` per action, then `end()` or `abandon()`. */
 export class GameLogger {
@@ -59,7 +65,8 @@ export class GameLogger {
     this.t0 = performance.now();
     this.doc = {
       v: APP_VERSION, device: deviceId(), mode, humanSide, difficulty, hints: !!hints,
-      lang, theme, viewport: viewportClass(), startedAt: Date.now(), endedAt: null,
+      lang, theme, viewport: viewportClass(), tz: browserTimeZone(), locale: browserLocale(),
+      startedAt: Date.now(), endedAt: null,
       durationMs: 0, finished: false, winner: null, reason: null, captured: 0, plies: 0, moves: [],
     };
     this.dirty = true;

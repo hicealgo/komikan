@@ -17,8 +17,8 @@ service cloud.firestore {
     function validGame(d) {
       return d.keys().hasOnly([
           'v', 'device', 'mode', 'humanSide', 'difficulty', 'hints', 'lang', 'theme', 'viewport',
-          'startedAt', 'endedAt', 'durationMs', 'finished', 'winner', 'reason', 'captured', 'plies',
-          'moves', 'createdAt'
+          'tz', 'locale', 'startedAt', 'endedAt', 'durationMs', 'finished', 'winner', 'reason',
+          'captured', 'plies', 'moves', 'createdAt'
         ])
         && d.v == 1
         && d.device is string && d.device.size() <= 64
@@ -26,9 +26,11 @@ service cloud.firestore {
         && (d.humanSide == null || d.humanSide in ['puma', 'dog'])
         && (d.difficulty == null || d.difficulty in ['easy', 'medium', 'hard'])
         && d.hints is bool
-        && d.lang in ['es', 'en']
+        && d.lang in ['es', 'arn', 'en']
         && d.theme in ['light', 'dark']
         && d.viewport in ['phone', 'tablet', 'desktop']
+        && (!('tz' in d) || d.tz == null || (d.tz is string && d.tz.size() <= 64))
+        && (!('locale' in d) || d.locale == null || (d.locale is string && d.locale.size() <= 32))
         && d.startedAt is number
         && d.finished is bool
         && (d.winner == null || d.winner in ['puma', 'dog'])
