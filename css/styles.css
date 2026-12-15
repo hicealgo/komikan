@@ -204,6 +204,13 @@ body::after {
   color: var(--ink-dim);
   font-size: 14px;
   margin-top: 18px;
+  margin-bottom: 4px;
+}
+.menu-credit {
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 13px;
+  margin: 0 0 8px;
 }
 
 /* ---- Game screen ---- */
@@ -381,6 +388,8 @@ body::after {
 .seg .seg-btn + .seg-btn { border-left: 3px solid var(--line-color); }
 .seg-btn.is-active { background: var(--accent-gold); color: var(--on-puma); }
 .seg-solo { border: 3px solid var(--line-color); border-radius: var(--radius); }
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px 10px; }
+.theme-icon { display: block; fill: currentColor; }
 .menu-links { text-align: center; font-size: 16px; margin: 6px 0 0; }
 
 /* ---- Playing: the board is the whole show ----

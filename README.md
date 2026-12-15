@@ -19,7 +19,7 @@ persona controla al *pangui* (el puma, una sola ficha que caza saltando) y la
 otra a doce *trewa* (los perros, que ganan solo si lo acorralan). Puedes jugar
 contra otra persona en el mismo dispositivo, contra una IA con tres
 dificultades, o aprender desde cero con un tutorial interactivo. Está en
-**español e inglés**, con **modo claro y oscuro**.
+**español, mapudungun e inglés**, con **modo claro y oscuro**.
 
 Sin instalación, sin cuenta, sin compilación: es un sitio estático.
 
@@ -48,9 +48,13 @@ Cómo funciona el código: [`docs/ARCHITECTURE.es.md`](docs/ARCHITECTURE.es.md).
   con 1 ficha y el objetivo más difícil; o los trewa, con 12 fichas).
 - **Tutorial**: seis diapositivas con tableros de demostración interactivos,
   que terminan en una práctica contra la IA más fácil con pistas activadas.
-- En el menú puedes cambiar el idioma (ES/EN), el modo claro («lana cruda») u
+- En el menú puedes cambiar el idioma (ESP/MAP/ENG), el modo claro («lana cruda») u
   oscuro («añil») y activar o no las pistas. Las preferencias se guardan en tu
   navegador (`localStorage`) y nunca se envían a ningún sitio.
+
+### Créditos
+
+Traducción al mapudungun por **Aldo Berríos** de [Kimeltuwe](https://www.instagram.com/kimeltuwe/).
 
 ### Datos y privacidad
 
@@ -72,8 +76,8 @@ everything"), a traditional Mapuche strategy game: one player controls the
 *pangui* (a puma, a single piece that hunts by jumping), the other controls
 twelve *trewa* (dogs, who win only by cornering it). Play locally against
 another person, against an AI at three difficulties, or learn the game from
-scratch with an interactive tutorial. Available in **Spanish and English**, with
-**light and dark modes**.
+scratch with an interactive tutorial. Available in **Spanish, Mapudungun,
+and English**, with **light and dark modes**.
 
 No installation, no account, no build step: it's a static site.
 
@@ -101,9 +105,13 @@ works: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
   with 1 piece and the harder objective; or the trewa, with 12 pieces).
 - **Tutorial**: six slides with interactive board demos, ending in a practice
   match against the easiest AI with hints on.
-- From the menu you can switch language (ES/EN), light ("lana cruda") or dark
+- From the menu you can switch language (ESP/MAP/ENG), light ("lana cruda") or dark
   ("añil") mode, and turn hints on or off. Preferences live in your browser
   (`localStorage`) and are never sent anywhere.
+
+### Credits
+
+Mapudungun translation by **Aldo Berríos** from [Kimeltuwe](https://www.instagram.com/kimeltuwe/).
 
 ### Data and privacy
 

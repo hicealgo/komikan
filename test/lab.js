@@ -9,18 +9,18 @@
  */
 
 // ---------------------------------------------------------------------------
-// OFF BY DEFAULT. This lab is kept in the repo for contributors who want to
-// try new looks, but it is not offered to visitors. To use it locally:
-//   1. set ENABLED = true below,
-//   2. serve the repo (e.g. `python3 -m http.server 8000`),
-//   3. open http://localhost:8000/test/
+// LOCALHOST ONLY. This lab is kept in the repo for local visual exploration,
+// automatically enabled when served from localhost and disabled everywhere
+// else (e.g. GitHub Pages). To use it locally:
+//   1. serve the repo (e.g. `python3 -m http.server 8000`),
+//   2. open http://localhost:8000/test/
 // ---------------------------------------------------------------------------
-const ENABLED = false;
+const IS_LOCALHOST = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname)
+  || location.hostname.endsWith('.localhost');
 
-if (!ENABLED) {
-  document.body.innerHTML = '<p style="font:16px system-ui;padding:24px;color:#ddd">Laboratorio visual desactivado / Visual lab disabled. '
-    + 'Para activarlo, pon <code>ENABLED = true</code> en <code>test/lab.js</code>. / To enable it, set <code>ENABLED = true</code> in <code>test/lab.js</code>.</p>';
-  throw new Error('visual lab disabled');
+if (!IS_LOCALHOST) {
+  document.body.innerHTML = '<p style="font:16px system-ui;padding:24px;color:#ddd">Laboratorio visual desactivado fuera de localhost / Visual lab is only enabled on localhost.</p>';
+  throw new Error('visual lab disabled outside localhost');
 }
 
 const STORE = 'komikan-lab-v1';

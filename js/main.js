@@ -37,6 +37,7 @@ const els = {
   btnStartAi: document.getElementById('btn-start-ai'),
   btnTutorial: document.getElementById('btn-tutorial'),
   selectDifficulty: document.getElementById('select-difficulty'),
+  langArn: document.getElementById('lang-arn'),
   langEs: document.getElementById('lang-es'),
   langEn: document.getElementById('lang-en'),
   btnTheme: document.getElementById('btn-theme'),
@@ -80,19 +81,44 @@ els.btnVsAi.addEventListener('click', () => {
   els.aiOptions.hidden = !els.aiOptions.hidden;
 });
 // ---- Language and theme (menu) ----
+// Crisp pixel-art sun & moon icons (16×16 grid) for the light/dark toggle.
+const ICON_SUN = `<svg class="theme-icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges">
+  <rect x="7" y="1" width="2" height="2"/><rect x="7" y="13" width="2" height="2"/>
+  <rect x="1" y="7" width="2" height="2"/><rect x="13" y="7" width="2" height="2"/>
+  <rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/>
+  <rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/>
+  <rect x="5" y="5" width="6" height="6"/>
+</svg>`;
+const ICON_MOON = `<svg class="theme-icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges">
+  <rect x="6" y="2" width="4" height="2"/><rect x="4" y="4" width="3" height="2"/>
+  <rect x="3" y="6" width="3" height="4"/><rect x="4" y="10" width="3" height="2"/>
+  <rect x="6" y="12" width="5" height="2"/><rect x="11" y="11" width="2" height="2"/>
+  <rect x="9" y="10" width="2" height="2"/>
+</svg>`;
+
 function applyTheme() {
   document.documentElement.dataset.theme = settings.theme;
-  // The button offers the *other* mode.
-  els.btnTheme.textContent = t(settings.theme === 'dark' ? 'menu.themeToLight' : 'menu.themeToDark');
+  // The button shows the icon of the *other* mode (sun in dark, moon in light).
+  const isDark = settings.theme === 'dark';
+  const label = t(isDark ? 'menu.themeToLight' : 'menu.themeToDark');
+  els.btnTheme.innerHTML = isDark ? ICON_SUN : ICON_MOON;
+  els.btnTheme.setAttribute('aria-label', label);
+  els.btnTheme.setAttribute('title', label);
 }
+const langButtons = [
+  [els.langEs, 'es'],
+  [els.langArn, 'arn'],
+  [els.langEn, 'en'],
+];
 function applyLangButtons() {
-  els.langEs.classList.toggle('is-active', getLang() === 'es');
-  els.langEn.classList.toggle('is-active', getLang() === 'en');
-  els.langEs.setAttribute('aria-pressed', String(getLang() === 'es'));
-  els.langEn.setAttribute('aria-pressed', String(getLang() === 'en'));
+  for (const [btn, code] of langButtons) {
+    const active = getLang() === code;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
   applyTheme();
 }
-for (const [btn, code] of [[els.langEs, 'es'], [els.langEn, 'en']]) {
+for (const [btn, code] of langButtons) {
   btn.addEventListener('click', () => { settings.lang = code; saveSettings(settings); setLang(code); });
 }
 els.btnTheme.addEventListener('click', () => {

@@ -1,16 +1,46 @@
 /**
- * i18n.js — Spanish / English strings and the tiny helper that applies them.
+ * i18n.js — Mapudungun / Spanish / English strings and the tiny helper that applies them.
+ *
+ * Mapudungun translation by Aldo Berríos (Kimeltuwe: https://www.instagram.com/kimeltuwe/).
  *
  * Static text in index.html carries `data-i18n="key"` (text), `data-i18n-html="key"`
  * (text with markup) or `data-i18n-attr="attr:key;attr2:key2"` (attributes).
  * Dynamic text (turn label, win messages, tutorial) calls `t('key', { vars })`.
- * Spanish is the original language of the game, so it is the fallback.
+ * Spanish (`es`) is the default language and fallback.
  */
 
 export const REPO_URL = 'https://github.com/hicealgo/komikan';
 const DOC_BASE = `${REPO_URL}/blob/main/docs`;
 
 const STRINGS = {
+  arn: {
+    'doc.title': 'Komikán — ti pangi ka ti pu trewa',
+    'app.subtitle': 'Ti pangi ka ti pu trewa · kiñe mapuche kuden',
+    'menu.human': 'Epu kudepelu (kafey adkünupeyüm)',
+    'menu.ai': 'Awkantun IA mew',
+    'menu.difficulty': 'IA ñi tunten küdawngen',
+    'menu.easy': 'Küdawngenolu',
+    'menu.medium': 'Allwe küdawngelu',
+    'menu.hard': 'Rume küdawngelu',
+    'menu.playAs': 'Küpa kuden',
+    'menu.asPuma': 'Pangi reke (1 kow)',
+    'menu.asDog': 'Pu trewa (12 kow)',
+    'menu.start': 'Llitun',
+    'menu.tutorial': 'Chumngechi awkantungekey (tutorial)',
+    'menu.hints': 'Pünon (pista) (Pengelngeay tati eluñmangechi nengüm)',
+    'menu.share': 'Püdümnge tami kuden ñi kimngenon tami iñingen.',
+    'menu.footnote': 'Kiñe fütra kuyfi mapuche kuden. Nülangechi kodigo. Yamngekechi dewmangey ñi falintungeal tüfachi mapuche kuden.',
+    'menu.credit': 'Mapudungun: Aldo Berríos (<a href="https://www.instagram.com/kimeltuwe/" target="_blank" rel="noopener">Kimeltuwe</a>)',
+    'menu.linkRules': 'Chem am ta Komikan? (Wingkadungun mew)',
+    'menu.linkCode': 'Chumngechi amuley ti kodigo',
+    'hud.eaten': 'Nüfalngelu:',
+    'hud.left': 'Mülewelu:',
+    'hud.endChain': 'Dewmaentun tati trekan',
+    'hud.restart': 'Wüñollitun',
+    'hud.menu': 'Dullin',
+    'win.again': 'Ka kiñe awkantun',
+    'win.toMenu': 'Wiñotunge llitun mu',
+  },
   es: {
     'doc.title': 'Komikán — el pangui y los trewa',
     'app.subtitle': 'el pangui y los trewa · juego mapuche de estrategia',
@@ -28,9 +58,10 @@ const STRINGS = {
     'menu.hints': 'Pistas (resaltar movimientos legales)',
     'menu.lang': 'Idioma',
     'menu.share': 'Compartir mis partidas de forma anónima (ayuda a la investigación)',
-    'menu.themeToLight': '☀ Modo claro',
-    'menu.themeToDark': '☾ Modo oscuro',
+    'menu.themeToLight': 'Modo claro',
+    'menu.themeToDark': 'Modo oscuro',
     'menu.footnote': 'Juego tradicional del pueblo mapuche, de código abierto, hecho con respeto para difundir ese patrimonio.',
+    'menu.credit': 'Traducción al mapudungun: Aldo Berríos (<a href="https://www.instagram.com/kimeltuwe/" target="_blank" rel="noopener">Kimeltuwe</a>)',
     'menu.linkRules': 'Reglas y fuentes',
     'menu.linkCode': 'Cómo funciona el código',
     'menu.linkRepo': 'Repositorio (GitHub)',
@@ -116,9 +147,10 @@ const STRINGS = {
     'menu.hints': 'Hints (highlight legal moves)',
     'menu.lang': 'Language',
     'menu.share': 'Share my games anonymously (helps research)',
-    'menu.themeToLight': '☀ Light mode',
-    'menu.themeToDark': '☾ Dark mode',
+    'menu.themeToLight': 'Light mode',
+    'menu.themeToDark': 'Dark mode',
     'menu.footnote': 'A traditional game of the Mapuche people, open source, made with respect to help share that heritage.',
+    'menu.credit': 'Mapudungun translation: Aldo Berríos (<a href="https://www.instagram.com/kimeltuwe/" target="_blank" rel="noopener">Kimeltuwe</a>)',
     'menu.linkRules': 'Rules and sources',
     'menu.linkCode': 'How the code works',
     'menu.linkRepo': 'Repository (GitHub)',
@@ -188,13 +220,13 @@ const STRINGS = {
   },
 };
 
-export const LANGS = ['es', 'en'];
+export const LANGS = ['es', 'arn', 'en'];
 let lang = 'es';
 const listeners = new Set();
 
 export function detectLang(saved) {
   if (LANGS.includes(saved)) return saved;
-  return 'es'; // Spanish by default: it is the game's home language
+  return 'es'; // Spanish by default
 }
 
 export function getLang() { return lang; }
@@ -216,7 +248,7 @@ export function t(key, vars = {}) {
 
 /** Per-language links to the docs, rendered by GitHub. */
 export function docUrl(name) {
-  return `${DOC_BASE}/${name}${lang === 'es' ? '.es' : ''}.md`;
+  return `${DOC_BASE}/${name}${lang === 'en' ? '' : '.es'}.md`;
 }
 
 export function applyI18n(root = document) {
