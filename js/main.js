@@ -89,11 +89,8 @@ const ICON_SUN = `<svg class="theme-icon" viewBox="0 0 16 16" width="18" height=
   <rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/>
   <rect x="5" y="5" width="6" height="6"/>
 </svg>`;
-const ICON_MOON = `<svg class="theme-icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" shape-rendering="crispEdges">
-  <rect x="6" y="2" width="4" height="2"/><rect x="4" y="4" width="3" height="2"/>
-  <rect x="3" y="6" width="3" height="4"/><rect x="4" y="10" width="3" height="2"/>
-  <rect x="6" y="12" width="5" height="2"/><rect x="11" y="11" width="2" height="2"/>
-  <rect x="9" y="10" width="2" height="2"/>
+const ICON_MOON = `<svg class="theme-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
 </svg>`;
 
 function applyTheme() {
